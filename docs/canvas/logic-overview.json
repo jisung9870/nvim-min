@@ -1276,8 +1276,8 @@
      ],
      "rows": [
       [
-       "모듈 의존",
-       "init.lua 머리말은 기능 모듈이 서로 의존하지 않는다고 쓴다. 실제로 statusline 이 agent_diff 와 review 를, ai 가 layout 과 review 를, git 이 agent_diff 와 layout 을 require 한다.",
+       "모듈 의존 (문서 고침)",
+       "init.lua 머리말과 README 는 기능 모듈이 서로 의존하지 않는다고 썼다. 실제로 statusline 이 agent_diff 와 review 를, ai 가 layout 과 review 를, git 이 agent_diff 와 layout 을 require 한다. 12-01 에 두 문서를 실제 require 표로 고쳤다.",
        "확인함"
       ],
       [
@@ -1341,7 +1341,7 @@
      "file": "Check",
      "kind": "table",
      "title": "2026-12-01 점검",
-     "claim": "적용본은 소스 저장소와 같은 커밋이고 업그레이드는 필요 없다",
+     "claim": "적용본은 소스 저장소와 같은 커밋이다. 12-01 에 모듈 의존 문서를 고쳐 push 했다",
      "note": "주 세션 점검 내용에 이 캔버스를 만들며 직접 본 것을 더했다. 적용본 위치는 readlink 와 stat 으로 다시 확인했다.",
      "head": [
       "항목",
@@ -1356,7 +1356,7 @@
      "rows": [
       [
        "적용본 HEAD",
-       "6cc9db5. 소스 저장소 HEAD 와 origin/main 이 같은 커밋이다.",
+       "6c1c1da. README(09700cd)와 init.lua 머리말(6c1c1da)의 모듈 의존 설명을 고친 커밋까지 origin/main 에 push.",
        "확인함"
       ],
       [
@@ -1405,7 +1405,7 @@
    "y": 0,
    "w": 480,
    "fill": "blue",
-   "text": "읽는 법\n원천은 저장소 ~/home/environment-tools/nvim-min 의 코드와 문서이고, 기준 커밋은 6cc9db5 (2026-12-01)이다. 코드와 문서가 다르면 코드를 따랐다.\n색: 어두운 카드는 시작, 흰 카드는 처리, 노란 알약은 판정, 초록은 진행하는 결과, 붉은 것은 막히거나 버리는 결과다.\n점선 화살표는 돌려주는 값이고, 상태도의 둥근 카드는 대상의 상태다. 키는 leader = Space 기준이다."
+   "text": "읽는 법\n원천은 저장소 ~/home/environment-tools/nvim-min 의 코드와 문서이고, 기준 커밋은 6c1c1da (2026-12-01, 수정 반영)이다. 코드와 문서가 다르면 코드를 따랐다.\n색: 어두운 카드는 시작, 흰 카드는 처리, 노란 알약은 판정, 초록은 진행하는 결과, 붉은 것은 막히거나 버리는 결과다.\n점선 화살표는 돌려주는 값이고, 상태도의 둥근 카드는 대상의 상태다. 키는 leader = Space 기준이다."
   }
  }
 }
