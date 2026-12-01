@@ -130,10 +130,24 @@ ftplugin/
 nvim-pack-lock.json   플러그인 리비전 잠금 — git으로 추적한다
 ```
 
-`theme.lua`와 `statusline.lua`만 서로 의존하고, 나머지 모듈은 독립적이다.
-하나를 지워도 다른 게 깨지지 않는다.
+모듈 사이의 `require`는 아래가 전부다(2026-12-01 기준, `init.lua` 제외).
 
-의존하는 대상은 **팔레트가 아니라 토큰**이다. `statusline.lua`에는 catppuccin
+| 모듈 | 가져다 쓰는 모듈 |
+|---|---|
+| `statusline` | `theme` `icons` `agent_diff` `review` |
+| `git` | `icons` `layout` `agent_diff` |
+| `agent_diff` | `git` (서로 가져다 쓴다) |
+| `ai` | `layout` `review` |
+| `review` | `theme` |
+| `theme` | `icons` |
+| `tabline` | `theme` |
+| `autocmds` | `layout` |
+| `editing` | `formatting` |
+
+`icons` `layout` `theme` `review` `formatting` `git` `agent_diff` 는 다른 모듈이 가져다 쓰므로
+지우면 그 모듈도 깨진다. 나머지는 `init.lua`의 `require` 한 줄과 함께 지우면 된다.
+
+`statusline`이 `theme`에 기대는 대상은 **팔레트가 아니라 토큰**이다. `statusline.lua`에는 catppuccin
 고유 색 이름(`mauve`, `peach`, `surface0` …)이 한 번도 나오지 않는다.
 `theme.lua`의 `M.rebuild()` 매핑 한 곳만 팔레트를 알기 때문에, 테마를 갈아끼우는
 비용은 그 매핑 하나다.
