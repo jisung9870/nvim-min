@@ -1,0 +1,1411 @@
+{
+ "page": {
+  "id": "ov",
+  "name": "현재 기능과 로직 (2026-12-01)"
+ },
+ "prefix": "OV",
+ "groups": [
+  {
+   "title": "1. 지도",
+   "boards": [
+    {
+     "file": "Main.dc.html",
+     "kind": "map",
+     "title": "nvim-min 지도",
+     "claim": "설정은 모듈 22개, 플러그인 19개, 관리 스크립트 둘로 이루어진다",
+     "note": "근거: init.lua 가 17개 모듈을 require 하고, formatting, agent_diff, review, layout, icons 는 다른 모듈이 불러온다. 파서 27개, LSP 서버 11개, Mason 패키지 21개는 각각 treesitter.lua, lsp.lua 의 목록을 센 값이다.",
+     "root": {
+      "text": "nvim-min (Neovim 0.12 설정)",
+      "children": [
+       {
+        "text": "진입과 로딩",
+        "children": [
+         {
+          "text": "init.lua: leader 는 Space, 모듈을 고정 순서로 require, 마지막에 lua/local.lua"
+         }
+        ]
+       },
+       {
+        "text": "플러그인 19개",
+        "children": [
+         {
+          "text": "vim.pack 으로 시작 때 전부 로드, nvim-pack-lock.json 이 리비전 고정"
+         }
+        ]
+       },
+       {
+        "text": "코드 편집",
+        "children": [
+         {
+          "text": "LSP 11개, 저장 시 바뀐 줄만 포맷, 린트(Jenkins 검증 포함), blink.cmp, 파서 27개"
+         }
+        ]
+       },
+       {
+        "text": "화면",
+        "children": [
+         {
+          "text": "catppuccin 시맨틱 토큰, 직접 쓴 상태줄과 탭라인, snacks picker와 explorer"
+         }
+        ]
+       },
+       {
+        "text": "터미널과 tmux",
+        "children": [
+         {
+          "text": "toggleterm, C-h/j/k/l 창 이동, leader+? 단축키 카드"
+         }
+        ]
+       },
+       {
+        "text": "에이전트와 Git",
+        "children": [
+         {
+          "text": "Sidekick(Claude, Codex), 리뷰 의견, AgentDiff, gitsigns, Diffview"
+         }
+        ]
+       },
+       {
+        "text": "프로젝트 상태",
+        "children": [
+         {
+          "text": "cwd별 세션 저장과 복원, 스크래치 메모"
+         }
+        ]
+       },
+       {
+        "text": "설치와 관리",
+        "children": [
+         {
+          "text": "install.sh, manage.sh install/upgrade/uninstall, tests 4개, test-manage.sh"
+         }
+        ]
+       },
+       {
+        "text": "키맵 (leader = Space)",
+        "children": [
+         {
+          "text": "a ai, b buffer, c code, f find, g git, q session, s search, t terminal, u toggle, x diagnostics"
+         }
+        ]
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "title": "2. 시작과 구성",
+   "boards": [
+    {
+     "file": "Start",
+     "kind": "flow",
+     "title": "시작 순서",
+     "claim": "init.lua 가 순서를 고정하고, theme 이 statusline 보다 먼저 온다",
+     "decisions": [],
+     "note": "근거: init.lua 머리말과 docs/architecture.md. 플러그인은 lazy-loading 이 없어 plugin/ 스크립트가 시작 때 한 번에 소싱된다.",
+     "nodes": [
+      {
+       "id": "a",
+       "type": "start",
+       "text": "nvim 시작",
+       "sub": "init.lua 실행"
+      },
+      {
+       "id": "b",
+       "type": "step",
+       "text": "leader 설정",
+       "sub": "leader 는 Space, localleader 는 \\"
+      },
+      {
+       "id": "c",
+       "type": "step",
+       "text": "options",
+       "sub": "플러그인이 읽을 vim.o 값을 먼저 확정"
+      },
+      {
+       "id": "d",
+       "type": "step",
+       "text": "plugins",
+       "sub": "vim.pack.add 로 설치와 lock 리비전 확인, runtimepath 등록"
+      },
+      {
+       "id": "e",
+       "type": "step",
+       "text": "theme, tabline, statusline",
+       "sub": "theme 이 만든 토큰을 statusline 이 쓴다"
+      },
+      {
+       "id": "f",
+       "type": "step",
+       "text": "기능 모듈 10개",
+       "sub": "treesitter, lsp, completion, editing, markdown, finder, git, terminal, ai, workspace"
+      },
+      {
+       "id": "g",
+       "type": "step",
+       "text": "keymaps, autocmds",
+       "sub": "공통 키맵과 filetype 감지"
+      },
+      {
+       "id": "h",
+       "type": "ask",
+       "text": "lua/local.lua 가 있나?",
+       "sub": "git 추적 안 함"
+      },
+      {
+       "id": "i",
+       "type": "ok",
+       "text": "로컬 덮어쓰기 적용",
+       "sub": "Jenkins 자격증명, go_build_tags 등"
+      },
+      {
+       "id": "j",
+       "type": "ok",
+       "text": "그대로 시작 완료",
+       "sub": "pcall 이라 없어도 오류 없음"
+      }
+     ],
+     "edges": [
+      {
+       "from": "a",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "c"
+      },
+      {
+       "from": "c",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "e"
+      },
+      {
+       "from": "e",
+       "to": "f"
+      },
+      {
+       "from": "f",
+       "to": "g"
+      },
+      {
+       "from": "g",
+       "to": "h"
+      },
+      {
+       "from": "h",
+       "to": "i",
+       "label": "예"
+      },
+      {
+       "from": "h",
+       "to": "j",
+       "label": "아니오"
+      }
+     ]
+    },
+    {
+     "file": "Pack",
+     "kind": "state",
+     "title": "플러그인 한 개의 수명",
+     "claim": "설치는 자동이고, 삭제는 :PackClean 에서 직접 고를 때만 일어난다",
+     "first": 4,
+     "why": "새 선언은 확인 없이 내려받고 삭제는 :PackClean 한 곳뿐이다. lock 파일이 유일한 고정점이라는 점을 봐 주세요.",
+     "note": "근거: lua/plugins.lua (vim.pack.add 의 confirm=false, PackUpdate, PackStatus, PackClean), docs/operations.md. 새 머신에서는 lock 의 리비전으로 복원된다.",
+     "states": [
+      {
+       "id": "inst",
+       "text": "설치됨",
+       "sub": "lock 의 rev 로 체크아웃, 시작 때 로드"
+      },
+      {
+       "id": "cand",
+       "text": "업데이트 후보",
+       "sub": "확인 버퍼에 변경 리비전 표시"
+      },
+      {
+       "id": "stale",
+       "text": "비활성",
+       "sub": "선언은 지웠고 디스크에는 남음"
+      },
+      {
+       "id": "gone",
+       "text": "삭제됨",
+       "sub": "vim.pack.del"
+      }
+     ],
+     "transitions": [
+      {
+       "from": "inst",
+       "to": "cand",
+       "label": ":PackUpdate"
+      },
+      {
+       "from": "cand",
+       "to": "inst",
+       "label": ":w 확정은 새 rev 와 lock 갱신, :q 는 취소"
+      },
+      {
+       "from": "inst",
+       "to": "stale",
+       "label": "plugins.lua 에서 선언 제거"
+      },
+      {
+       "from": "stale",
+       "to": "gone",
+       "label": ":PackClean 에서 삭제 선택"
+      }
+     ],
+     "entries": [
+      {
+       "to": "inst",
+       "text": "선언 추가 후 시작 (확인 없이 설치)"
+      }
+     ]
+    },
+    {
+     "file": "Theme",
+     "kind": "sequence",
+     "title": "배경 전환이 상태줄 색까지 가는 길",
+     "claim": "팔레트를 아는 곳은 theme.lua 한 곳이고, 상태줄은 토큰 이름만 쓴다",
+     "note": "근거: lua/keymaps.lua, lua/theme.lua, lua/statusline.lua. review.lua 도 같은 ColorScheme 이벤트로 자기 하이라이트를 다시 만든다.",
+     "participants": [
+      "사용자",
+      "keymaps.lua",
+      "Neovim",
+      "statusline.lua",
+      "theme.lua"
+     ],
+     "messages": [
+      {
+       "from": 0,
+       "to": 1,
+       "text": "leader+ub"
+      },
+      {
+       "from": 1,
+       "to": 2,
+       "text": "vim.o.background 반전"
+      },
+      {
+       "note": "catppuccin 이 다시 읽혀 latte(light) 또는 mocha(dark)로 칠한다",
+       "at": 2
+      },
+      {
+       "from": 2,
+       "to": 3,
+       "text": "ColorScheme autocmd"
+      },
+      {
+       "from": 3,
+       "to": 4,
+       "text": "rebuild()"
+      },
+      {
+       "from": 4,
+       "to": 3,
+       "text": "시맨틱 토큰 (accent, warn, bar ...)",
+       "back": true
+      },
+      {
+       "note": "St* 하이라이트를 새 토큰으로 다시 정의",
+       "at": 3
+      },
+      {
+       "from": 1,
+       "to": 0,
+       "text": "알림: 배경: light",
+       "back": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "3. 코드 편집 동작",
+   "boards": [
+    {
+     "file": "Save",
+     "kind": "flow",
+     "title": "저장할 때 포맷 할지 판정",
+     "claim": "git HEAD 와 비교할 수 있을 때만 바뀐 줄로 한정하고, 못 하면 파일 전체를 포맷한다",
+     "first": 1,
+     "why": "저장마다 파일에 쓰는 경로다. 에이전트가 고친 파일의 손대지 않은 줄이 다시 쓰이지 않는 조건이 맞는지 봐 주세요.",
+     "note": "근거: lua/formatting.lua (should_format, format_buffer, changed_ranges). 같은 로직을 scripts/format-changed.lua 가 에이전트 훅에서 헤드리스로 쓴다. 수동 leader+cf 는 이 경로를 거치지 않는다.",
+     "nodes": [
+      {
+       "id": "a",
+       "type": "start",
+       "text": "BufWritePre",
+       "sub": "저장 직전, 자동 명령 format_changed_on_save"
+      },
+      {
+       "id": "b",
+       "type": "ask",
+       "text": "포맷 대상인가?",
+       "sub": "markdown, sql, buftype 있음, 256KB 초과, 자동 포맷 꺼짐이면 아니오"
+      },
+      {
+       "id": "c",
+       "type": "ask",
+       "text": "쓸 수 있는 포매터가 있나?",
+       "sub": "conform.list_formatters_to_run 에서 available 인 것"
+      },
+      {
+       "id": "d",
+       "type": "ask",
+       "text": "git HEAD 와 비교할 수 있나?",
+       "sub": "git show HEAD:./파일 이 성공해야 한다"
+      },
+      {
+       "id": "e",
+       "type": "step",
+       "text": "포매터마다 바뀐 줄 range 를 새로 구한다",
+       "sub": "앞 포매터가 줄 수를 바꿔도 어긋나지 않게"
+      },
+      {
+       "id": "f",
+       "type": "step",
+       "text": "포매터 한 개 처리",
+       "sub": "다음 판"
+      },
+      {
+       "id": "g",
+       "type": "ok",
+       "text": "저장",
+       "sub": "끝 줄바꿈이 없던 파일은 그대로 둔다"
+      },
+      {
+       "id": "x",
+       "type": "stop",
+       "text": "포맷하지 않고 저장"
+      },
+      {
+       "id": "y",
+       "type": "ok",
+       "text": "LSP 포맷으로 대신한다",
+       "sub": "lsp_format = fallback"
+      },
+      {
+       "id": "z",
+       "type": "ok",
+       "text": "파일 전체를 포맷한다",
+       "sub": "새 파일이나 git 밖의 파일"
+      }
+     ],
+     "edges": [
+      {
+       "from": "a",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "c",
+       "label": "예"
+      },
+      {
+       "from": "b",
+       "to": "x",
+       "label": "아니오"
+      },
+      {
+       "from": "c",
+       "to": "d",
+       "label": "예"
+      },
+      {
+       "from": "c",
+       "to": "y",
+       "label": "아니오"
+      },
+      {
+       "from": "d",
+       "to": "e",
+       "label": "예"
+      },
+      {
+       "from": "d",
+       "to": "z",
+       "label": "아니오"
+      },
+      {
+       "from": "e",
+       "to": "f"
+      },
+      {
+       "from": "f",
+       "to": "g"
+      }
+     ]
+    },
+    {
+     "file": "Fmt",
+     "kind": "flow",
+     "title": "포매터 한 개를 바뀐 줄에 적용",
+     "claim": "range 를 못 쓰는 포매터는 결과를 먼저 계산하고, 바뀐 줄 밖을 건드리면 버린다",
+     "note": "근거: lua/formatting.lua. hunk 가 30개(max_ranges)를 넘으면 첫 줄부터 끝 줄까지를 range 하나로 합쳐 그 사이의 손대지 않은 줄도 포맷된다. trim_whitespace 는 conform 을 거치지 않고 직접 지운다.",
+     "nodes": [
+      {
+       "id": "a",
+       "type": "start",
+       "text": "포매터 하나 (목록 순서대로)",
+       "sub": "python 은 ruff_organize_imports 다음 ruff_format"
+      },
+      {
+       "id": "b",
+       "type": "ask",
+       "text": "whole_file 목록에 있나?",
+       "sub": "ruff_organize_imports, terraform_fmt, gofumpt, goimports, taplo, alloy_space"
+      },
+      {
+       "id": "d",
+       "type": "ask",
+       "text": "trim_whitespace 인가?"
+      },
+      {
+       "id": "f",
+       "type": "ask",
+       "text": "range 인자를 쓸 수 있나?",
+       "sub": "stylua, ruff_format, prettier 는 예. shfmt 와 YAML prettier 는 아니오"
+      },
+      {
+       "id": "h",
+       "type": "ask",
+       "text": "결과의 모든 변경이 바뀐 줄 안인가?",
+       "sub": "dry_run 으로 전체 결과를 계산해 vim.diff 로 비교"
+      },
+      {
+       "id": "i",
+       "type": "ok",
+       "text": "그 변경만 적용한다"
+      },
+      {
+       "id": "c",
+       "type": "ok",
+       "text": "파일 전체를 포맷한다",
+       "sub": "줄이 범위 밖으로 옮겨지는 포매터"
+      },
+      {
+       "id": "k",
+       "type": "ok",
+       "text": "바뀐 줄의 끝 공백만 지운다"
+      },
+      {
+       "id": "g",
+       "type": "ok",
+       "text": "hunk 마다 range 로 호출한다",
+       "sub": "아래 hunk 부터"
+      },
+      {
+       "id": "j",
+       "type": "stop",
+       "text": "이 포매터는 건너뛴다",
+       "sub": "범위 밖을 건드리면 아무것도 쓰지 않음"
+      }
+     ],
+     "edges": [
+      {
+       "from": "a",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "d",
+       "label": "아니오"
+      },
+      {
+       "from": "b",
+       "to": "c",
+       "label": "예"
+      },
+      {
+       "from": "d",
+       "to": "f",
+       "label": "아니오"
+      },
+      {
+       "from": "d",
+       "to": "k",
+       "label": "예"
+      },
+      {
+       "from": "f",
+       "to": "h",
+       "label": "아니오"
+      },
+      {
+       "from": "f",
+       "to": "g",
+       "label": "예"
+      },
+      {
+       "from": "h",
+       "to": "i",
+       "label": "예"
+      },
+      {
+       "from": "h",
+       "to": "j",
+       "label": "아니오"
+      }
+     ]
+    },
+    {
+     "file": "Jenkins",
+     "kind": "flow",
+     "title": "Jenkinsfile 서버 검증",
+     "claim": "자격증명이 셋 다 있을 때만 저장 때 Jenkins 서버에 올려 검증한다",
+     "note": "근거: lua/editing.lua. Groovy LSP 가 JDK 를 요구해 쓰지 않으므로 이것이 Jenkinsfile 진단의 유일한 경로다. :JenkinsLint 는 같은 검증을 수동으로 돌리고 빠진 값을 알려 준다.",
+     "nodes": [
+      {
+       "id": "a",
+       "type": "start",
+       "text": "Jenkinsfile 저장 (BufWritePost)",
+       "sub": "Jenkinsfile, Jenkinsfile.*, *.Jenkinsfile, *.jenkinsfile"
+      },
+      {
+       "id": "b",
+       "type": "ask",
+       "text": "JENKINS_URL, USER, TOKEN 이 모두 있나?",
+       "sub": "환경변수가 먼저, 없으면 vim.g 값"
+      },
+      {
+       "id": "c",
+       "type": "step",
+       "text": "curl 로 파일을 올려 검증",
+       "sub": "pipeline-model-converter/validate, 10초 제한, 토큰은 argv 에 넣지 않음"
+      },
+      {
+       "id": "d",
+       "type": "ask",
+       "text": "응답에 successfully validated 가 있나?"
+      },
+      {
+       "id": "e",
+       "type": "ask",
+       "text": "WorkflowScript 줄이 있나?"
+      },
+      {
+       "id": "f",
+       "type": "stop",
+       "text": "줄과 열에 ERROR 진단",
+       "sub": "source 는 jenkins"
+      },
+      {
+       "id": "x",
+       "type": "stop",
+       "text": "조용히 끝",
+       "sub": "진단 없음, 알림 없음"
+      },
+      {
+       "id": "y",
+       "type": "ok",
+       "text": "진단 없음"
+      },
+      {
+       "id": "w",
+       "type": "stop",
+       "text": "1번 줄에 WARN 진단",
+       "sub": "해석하지 못했다는 말과 응답 첫 줄 200자"
+      }
+     ],
+     "edges": [
+      {
+       "from": "a",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "c",
+       "label": "예"
+      },
+      {
+       "from": "b",
+       "to": "x",
+       "label": "아니오"
+      },
+      {
+       "from": "c",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "e",
+       "label": "아니오"
+      },
+      {
+       "from": "d",
+       "to": "y",
+       "label": "예"
+      },
+      {
+       "from": "e",
+       "to": "f",
+       "label": "예"
+      },
+      {
+       "from": "e",
+       "to": "w",
+       "label": "아니오"
+      }
+     ]
+    },
+    {
+     "file": "Python",
+     "kind": "flow",
+     "title": "pyright 가 쓸 Python 고르기",
+     "claim": "활성화된 환경이 먼저고, 없으면 파일에서 위로 올라가며 .venv 를 찾는다",
+     "note": "근거: lua/lsp.lua (python_interpreter, nearest_venv). 클라이언트가 붙을 때 한 번 정해지므로 가상환경을 새로 만들면 버퍼를 다시 열어야 한다. :PythonEnv 로 결과와 출처를 본다.",
+     "nodes": [
+      {
+       "id": "a",
+       "type": "start",
+       "text": "pyright 클라이언트 시작",
+       "sub": "on_init"
+      },
+      {
+       "id": "b",
+       "type": "ask",
+       "text": "VIRTUAL_ENV 나 CONDA_PREFIX 에 bin/python 이 있나?"
+      },
+      {
+       "id": "d",
+       "type": "ask",
+       "text": "root_dir 에서 위로 올라가며 .venv 나 venv 에 bin/python 이 있나?",
+       "sub": "프로젝트 루트가 아니라 파일 기준"
+      },
+      {
+       "id": "e",
+       "type": "stop",
+       "text": "pythonPath 를 주지 않는다",
+       "sub": "pyright 가 PATH 의 python 을 쓴다"
+      },
+      {
+       "id": "c",
+       "type": "ok",
+       "text": "그 python 을 pythonPath 로",
+       "sub": "출처는 환경변수"
+      },
+      {
+       "id": "g",
+       "type": "ok",
+       "text": "찾은 venv 의 python 을 pythonPath 로",
+       "sub": "출처는 경로"
+      }
+     ],
+     "edges": [
+      {
+       "from": "a",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "d",
+       "label": "아니오"
+      },
+      {
+       "from": "b",
+       "to": "c",
+       "label": "예"
+      },
+      {
+       "from": "d",
+       "to": "e",
+       "label": "아니오"
+      },
+      {
+       "from": "d",
+       "to": "g",
+       "label": "예"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "4. 터미널과 에이전트",
+   "boards": [
+    {
+     "file": "Card",
+     "kind": "flow",
+     "title": "leader+? 단축키 카드",
+     "claim": "tmux 안에서만 terminal-config 의 팝업을 열고, 아니면 키맵 검색으로 간다",
+     "first": 5,
+     "why": "가장 최근에 바뀐 키다. run.sh 가 실패해도 대체 동작이 없는 것이 괜찮은지 봐 주세요.",
+     "note": "근거: lua/terminal.lua, CHANGELOG.md. run.sh 는 terminal-config 저장소의 scripts/run.sh 를 가리키는 링크다(확인함). 문서는 팝업을 Ctrl+B / 로도 열 수 있다고 쓴다.",
+     "nodes": [
+      {
+       "id": "a",
+       "type": "start",
+       "text": "leader+? (Normal)"
+      },
+      {
+       "id": "b",
+       "type": "ask",
+       "text": "TMUX 안이고 run.sh 를 읽을 수 있나?",
+       "sub": "~/.local/share/wezterm-agent/run.sh"
+      },
+      {
+       "id": "c",
+       "type": "step",
+       "text": "tmux display-message 로 client 이름을 얻는다",
+       "sub": "#{client_name}"
+      },
+      {
+       "id": "d",
+       "type": "ask",
+       "text": "성공했고 이름이 비어 있지 않나?"
+      },
+      {
+       "id": "e",
+       "type": "ok",
+       "text": "run.sh popup keys <client> 를 분리 실행",
+       "sub": "종료 코드를 보지 않는다. 실패해도 대체하지 않는다"
+      },
+      {
+       "id": "f",
+       "type": "ok",
+       "text": "Snacks.picker.keymaps() 로 키맵 검색"
+      }
+     ],
+     "edges": [
+      {
+       "from": "a",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "c",
+       "label": "예"
+      },
+      {
+       "from": "b",
+       "to": "f",
+       "label": "아니오"
+      },
+      {
+       "from": "c",
+       "to": "d"
+      },
+      {
+       "from": "d",
+       "to": "e",
+       "label": "예"
+      },
+      {
+       "from": "d",
+       "to": "f",
+       "label": "아니오"
+      }
+     ]
+    },
+    {
+     "file": "Review",
+     "kind": "sequence",
+     "title": "리뷰 의견을 에이전트에게 보내기",
+     "claim": "의견은 extmark 로 저장하고, 세션이 선택될 때만 보낸 것으로 표시한다",
+     "note": "근거: lua/review.lua. 보내기에 실패하면 의견은 그대로 남는다. 보낼 때 마지막에 줄바꿈 문자를 붙인다(session:send(text .. \"\\n\")). 문서는 Enter 를 누르지 않는다고 하며, 실제 TUI 에서 제출되는지는 확인하지 못했다.",
+     "participants": [
+      "사용자",
+      "review.lua",
+      "extmark",
+      "Sidekick",
+      "AI CLI 입력창"
+     ],
+     "messages": [
+      {
+       "from": 0,
+       "to": 1,
+       "text": "leader+ar (줄 또는 선택)"
+      },
+      {
+       "from": 1,
+       "to": 0,
+       "text": "vim.ui.input 으로 의견을 묻는다",
+       "back": true
+      },
+      {
+       "from": 1,
+       "to": 2,
+       "text": "줄 범위를 extmark 로 저장"
+      },
+      {
+       "note": "편집해도 위치를 따라가고, 상태줄에 의견 N 이 뜬다",
+       "at": 2
+      },
+      {
+       "from": 0,
+       "to": 1,
+       "text": "leader+aR"
+      },
+      {
+       "from": 1,
+       "to": 3,
+       "text": "활성 세션을 고른다"
+      },
+      {
+       "from": 3,
+       "to": 4,
+       "text": "의견 N건을 한 메시지로 입력"
+      },
+      {
+       "from": 1,
+       "to": 2,
+       "text": "보낸 의견을 sent 로 표시"
+      },
+      {
+       "from": 1,
+       "to": 0,
+       "text": "확인한 뒤 Enter 로 보내라는 알림",
+       "back": true
+      }
+     ]
+    },
+    {
+     "file": "AgentDiff",
+     "kind": "sequence",
+     "title": "AgentDiff: 요청 한 건의 변경만 보기",
+     "claim": "스냅샷은 tmux 쪽이 만들고, 이 설정은 읽어서 비교만 한다",
+     "note": "근거: lua/agent_diff.lua. 스냅샷은 terminal-config 가 요청 시점에 만든 dangling 커밋이다. Diffview 의 오른쪽은 열 때의 트리라 그 뒤 편집은 반영되지 않는다. :AgentDiff off 가 gitsigns 기준을 되돌린다.",
+     "participants": [
+      "사용자",
+      "agent_diff.lua",
+      "tmux pane",
+      "git",
+      "gitsigns, Diffview"
+     ],
+     "messages": [
+      {
+       "from": 0,
+       "to": 1,
+       "text": ":AgentDiff 또는 leader+gA"
+      },
+      {
+       "from": 1,
+       "to": 2,
+       "text": "list-panes 로 @agent_ui_snapshot 옵션 읽기"
+      },
+      {
+       "from": 2,
+       "to": 1,
+       "text": "SHA, root, 시각, after",
+       "back": true
+      },
+      {
+       "note": "이 저장소 root 의 pane 만 남겨 최신순. 둘 이상이면 고르게 한다",
+       "at": 1
+      },
+      {
+       "from": 1,
+       "to": 3,
+       "text": "스냅샷 커밋이 있나, 비교할 트리 만들기"
+      },
+      {
+       "note": "after 가 없으면 임시 index 로 현재 작업 트리를 만든다 (실제 index 는 건드리지 않음)",
+       "at": 3
+      },
+      {
+       "from": 3,
+       "to": 1,
+       "text": "tree, git diff -U0 결과",
+       "back": true
+      },
+      {
+       "from": 1,
+       "to": 4,
+       "text": "기준을 SHA 로, DiffviewOpen SHA..tree"
+      },
+      {
+       "from": 1,
+       "to": 0,
+       "text": "바뀐 파일 수 알림, 변경 위치는 quickfix",
+       "back": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "5. 설치와 갱신",
+   "boards": [
+    {
+     "file": "Install",
+     "kind": "flow",
+     "title": "manage.sh install",
+     "claim": "기존 설정은 백업으로 옮기고, 이 체크아웃을 ~/.config/nvim 에 링크한 뒤 lock 으로 부트스트랩한다",
+     "note": "근거: manage.sh (apply_config), scripts/sync-plugins.lua. --skip-bootstrap 이면 검사와 부트스트랩을 모두 건너뛴다. 사전 검사가 실패하면 set -e 로 메시지 없이 끝난다. install.sh 는 별도로 git clone --depth 1 로 ~/.config/nvim 에 직접 받는다.",
+     "nodes": [
+      {
+       "id": "a",
+       "type": "start",
+       "text": "sh manage.sh install"
+      },
+      {
+       "id": "b",
+       "type": "ask",
+       "text": "git 과 nvim 0.12 이상이 있나?",
+       "sub": "--skip-bootstrap 이면 검사하지 않는다"
+      },
+      {
+       "id": "c",
+       "type": "ask",
+       "text": "~/.config/nvim 이 이미 이 체크아웃인가?"
+      },
+      {
+       "id": "d",
+       "type": "step",
+       "text": "기존 설정을 nvim.backup.XXXXXX 로 옮기고 ln -s",
+       "sub": "ln 이 실패하면 백업을 되돌린다"
+      },
+      {
+       "id": "s",
+       "type": "ok",
+       "text": "링크 단계를 건너뛴다"
+      },
+      {
+       "id": "e",
+       "type": "step",
+       "text": "sync-plugins.lua 로 lock 의 rev 를 설치",
+       "sub": "vim.pack.update(target = lockfile), 바뀐 게 없으면 lock 파일을 원본으로 되돌림"
+      },
+      {
+       "id": "f",
+       "type": "ask",
+       "text": "tree-sitter CLI 와 cc 가 있나?"
+      },
+      {
+       "id": "g",
+       "type": "step",
+       "text": "TSSync 로 파서 27개 설치"
+      },
+      {
+       "id": "h",
+       "type": "step",
+       "text": "파서를 건너뛴다",
+       "sub": "경고를 내지 않는다"
+      },
+      {
+       "id": "i",
+       "type": "ok",
+       "text": "시작 오류 검사 후 Applied nvim-min",
+       "sub": "v:errmsg 가 비어 있지 않으면 cquit"
+      },
+      {
+       "id": "x",
+       "type": "stop",
+       "text": "조용히 종료",
+       "sub": "메시지 없음"
+      }
+     ],
+     "edges": [
+      {
+       "from": "a",
+       "to": "b"
+      },
+      {
+       "from": "b",
+       "to": "c",
+       "label": "예"
+      },
+      {
+       "from": "b",
+       "to": "x",
+       "label": "아니오"
+      },
+      {
+       "from": "c",
+       "to": "d",
+       "label": "아니오"
+      },
+      {
+       "from": "c",
+       "to": "s",
+       "label": "예"
+      },
+      {
+       "from": "d",
+       "to": "e"
+      },
+      {
+       "from": "s",
+       "to": "e"
+      },
+      {
+       "from": "e",
+       "to": "f"
+      },
+      {
+       "from": "f",
+       "to": "g",
+       "label": "예"
+      },
+      {
+       "from": "f",
+       "to": "h",
+       "label": "아니오"
+      },
+      {
+       "from": "g",
+       "to": "i"
+      },
+      {
+       "from": "h",
+       "to": "i"
+      }
+     ]
+    },
+    {
+     "file": "Remove",
+     "kind": "flow",
+     "title": "upgrade 와 uninstall 의 판정",
+     "claim": "uninstall 은 링크가 아니면 체크아웃 폴더 자체를 옮긴다",
+     "first": 2,
+     "why": "링크가 아닌 설치(install.sh 의 clone)에서는 폴더를 통째로 옮깁니다. 이 갈래가 의도한 것인지 봐 주세요.",
+     "note": "근거: manage.sh (owned: ~/.config/nvim 의 실경로가 체크아웃과 같으면 소유). upgrade 는 pull 이 실패하면 set -e 로 중단해 적용하지 않고, 성공하면 갱신된 manage.sh 로 install 을 다시 실행한다. Neovim 바이너리, Mason, 파서, 세션, local.lua 는 두 경우 모두 남는다.",
+     "nodes": [
+      {
+       "id": "u1",
+       "type": "ask",
+       "text": "upgrade: 이 체크아웃이 소유인가?"
+      },
+      {
+       "id": "u2",
+       "type": "ask",
+       "text": "git status --porcelain 이 비었나?",
+       "sub": "미추적 파일도 포함"
+      },
+      {
+       "id": "u3",
+       "type": "step",
+       "text": "이전 HEAD 를 출력하고 git pull --ff-only",
+       "sub": "실패하면 적용하지 않고 중단"
+      },
+      {
+       "id": "u4",
+       "type": "ok",
+       "text": "exec manage.sh install",
+       "sub": "갱신된 스크립트로 적용"
+      },
+      {
+       "id": "ux",
+       "type": "stop",
+       "text": "Run manage.sh install first",
+       "sub": "종료 코드 1"
+      },
+      {
+       "id": "uy",
+       "type": "stop",
+       "text": "로컬 변경이 있어 중단",
+       "sub": "종료 코드 1"
+      },
+      {
+       "id": "d1",
+       "type": "ask",
+       "text": "uninstall: 소유인가?"
+      },
+      {
+       "id": "d2",
+       "type": "ask",
+       "text": "~/.config/nvim 이 심볼릭 링크인가?"
+      },
+      {
+       "id": "d3",
+       "type": "ok",
+       "text": "unlink: 링크만 제거",
+       "sub": "체크아웃은 그대로"
+      },
+      {
+       "id": "d4",
+       "type": "stop",
+       "text": "폴더를 nvim.uninstalled.XXXXXX/nvim 으로 옮긴다",
+       "sub": "체크아웃 자체가 이동"
+      },
+      {
+       "id": "dx",
+       "type": "ok",
+       "text": "아무것도 하지 않는다",
+       "sub": "다른 설정은 건드리지 않음"
+      }
+     ],
+     "edges": [
+      {
+       "from": "u1",
+       "to": "u2",
+       "label": "예"
+      },
+      {
+       "from": "u1",
+       "to": "ux",
+       "label": "아니오"
+      },
+      {
+       "from": "u2",
+       "to": "u3",
+       "label": "예"
+      },
+      {
+       "from": "u2",
+       "to": "uy",
+       "label": "아니오"
+      },
+      {
+       "from": "u3",
+       "to": "u4"
+      },
+      {
+       "from": "d1",
+       "to": "d2",
+       "label": "예"
+      },
+      {
+       "from": "d1",
+       "to": "dx",
+       "label": "아니오"
+      },
+      {
+       "from": "d2",
+       "to": "d3",
+       "label": "예"
+      },
+      {
+       "from": "d2",
+       "to": "d4",
+       "label": "아니오"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "6. 표와 알아 둘 것",
+   "boards": [
+    {
+     "file": "Commands",
+     "kind": "table",
+     "title": "사용자 명령",
+     "claim": "명령은 모듈마다 자기 파일에서 정의한다",
+     "note": "근거: 각 lua 파일의 nvim_create_user_command 와 docs/operations.md.",
+     "head": [
+      "명령",
+      "하는 일",
+      "정의"
+     ],
+     "widths": [
+      2,
+      5,
+      2
+     ],
+     "rows": [
+      [
+       ":PackStatus",
+       "네트워크 없이 설치 목록 보기 (offline update)",
+       "plugins.lua"
+      ],
+      [
+       ":PackUpdate",
+       "업데이트 후보를 계산해 확인 버퍼에 보임. :w 확정, :q 취소",
+       "plugins.lua"
+      ],
+      [
+       ":PackClean",
+       "선언에서 빠진 플러그인을 고른 뒤 삭제",
+       "plugins.lua"
+      ],
+      [
+       ":TSSync, :TSUpdateAll",
+       "파서 27개 동기 설치(최대 10분), 설치된 파서 갱신",
+       "treesitter.lua"
+      ],
+      [
+       ":LspInstallAll",
+       "Mason 패키지 21개 중 없는 것만 설치",
+       "lsp.lua"
+      ],
+      [
+       ":PythonEnv",
+       "pyright 가 쓰는 인터프리터와 출처 보기",
+       "lsp.lua"
+      ],
+      [
+       ":GoBuildTags 태그",
+       "gopls 빌드 태그를 정하고 gopls 재시작 (인자 없으면 해제)",
+       "lsp.lua"
+      ],
+      [
+       ":FormatToggle, :FormatToggle!",
+       "저장 시 포맷을 전역 또는 현재 버퍼만 켜고 끔",
+       "formatting.lua"
+      ],
+      [
+       ":JenkinsLint",
+       "현재 파일을 Jenkins 서버로 검증하고 빠진 자격증명을 알림",
+       "editing.lua"
+      ],
+      [
+       ":AgentDiff, :AgentDiff off",
+       "에이전트 요청 한 건의 변경만 Diffview 로 보기, 해제",
+       "agent_diff.lua"
+      ],
+      [
+       ":SessionSave, :SessionRestore, :ProjectScratch",
+       "cwd별 세션 저장과 복원, 스크래치 메모 열기",
+       "workspace.lua"
+      ]
+     ]
+    },
+    {
+     "file": "Watch",
+     "kind": "table",
+     "title": "알아 둘 것",
+     "claim": "문서와 코드가 어긋난 곳, 조용히 실패하는 곳, 시험이 없는 곳",
+     "first": 3,
+     "why": "문서와 코드가 어긋난 곳과 시험 빈 곳이 모여 있다. 고칠 것을 골라 주세요.",
+     "note": "코드가 맞다고 보고 적었다. 확인함은 코드나 명령으로 본 것, 추정과 미확인은 실행해 보지 않은 것이다.",
+     "head": [
+      "무엇",
+      "내용",
+      "확인"
+     ],
+     "widths": [
+      2,
+      7,
+      1
+     ],
+     "rows": [
+      [
+       "모듈 의존",
+       "init.lua 머리말은 기능 모듈이 서로 의존하지 않는다고 쓴다. 실제로 statusline 이 agent_diff 와 review 를, ai 가 layout 과 review 를, git 이 agent_diff 와 layout 을 require 한다.",
+       "확인함"
+      ],
+      [
+       "수동 포맷",
+       "leader+cf 는 conform.format 을 바로 불러 바뀐 줄 한정을 거치지 않는다. 한정은 저장 때만 적용된다.",
+       "확인함"
+      ],
+      [
+       "hunk 30개 초과",
+       "바뀐 hunk 가 30개를 넘으면 첫 줄부터 끝 줄까지를 range 하나로 합쳐 사이의 줄도 포맷된다.",
+       "확인함"
+      ],
+      [
+       "자동 설치",
+       "vim.pack.add 가 confirm=false 라서 선언을 더하면 다음 시작 때 확인 없이 내려받는다.",
+       "확인함"
+      ],
+      [
+       "파서 재시도",
+       "누락된 파서는 시작할 때마다 설치를 다시 시도한다. 네트워크나 컴파일러가 없을 때 반복되는지는 보지 않았다.",
+       "추정"
+      ],
+      [
+       "빈 그룹",
+       "which-key 에 leader+gx 가 conflict 그룹으로 선언돼 있으나 이 키를 쓰는 매핑이 없다.",
+       "확인함"
+      ],
+      [
+       "세션 덮어쓰기",
+       "인자 없이 연 nvim 만 종료 때 세션을 저장한다. 파일 인자로 열면 저장하지 않는다.",
+       "확인함"
+      ],
+      [
+       "manage.sh 사전 검사",
+       "git 이나 nvim 이 없으면 set -e 로 메시지 없이 끝난다. install.sh 는 오류 메시지를 낸다.",
+       "확인함"
+      ],
+      [
+       "문서와 설치 방식",
+       "operations.md 는 설치 뒤 readlink 가 저장소를 가리켜야 한다고 쓴다. install.sh 로 설치하면 링크가 아니라 clone 이다.",
+       "확인함"
+      ],
+      [
+       "단축키 카드 실패",
+       "run.sh 를 분리 실행하고 종료 코드를 보지 않아 실패해도 키맵 검색으로 대체하지 않는다.",
+       "확인함"
+      ],
+      [
+       "리뷰 전달",
+       "보낼 때 줄바꿈을 붙인다. 문서는 Enter 를 누르지 않는다고 한다. TUI 에서 제출되는지는 보지 못했다.",
+       "미확인"
+      ],
+      [
+       "시험 빈 곳",
+       "tests 4개와 test-manage.sh 는 순수 로직과 --skip-bootstrap 수명주기만 본다. install.sh, 부트스트랩, LSP, 상태줄, 단축키 카드는 시험이 없다.",
+       "확인함"
+      ]
+     ]
+    },
+    {
+     "file": "Check",
+     "kind": "table",
+     "title": "2026-12-01 점검",
+     "claim": "적용본은 소스 저장소와 같은 커밋이고 업그레이드는 필요 없다",
+     "note": "주 세션 점검 내용에 이 캔버스를 만들며 직접 본 것을 더했다. 적용본 위치는 readlink 와 stat 으로 다시 확인했다.",
+     "head": [
+      "항목",
+      "결과",
+      "확인"
+     ],
+     "widths": [
+      2,
+      6,
+      1
+     ],
+     "rows": [
+      [
+       "적용본 HEAD",
+       "6cc9db5. 소스 저장소 HEAD 와 origin/main 이 같은 커밋이다.",
+       "확인함"
+      ],
+      [
+       "Neovim 버전",
+       "NVIM v0.12.6. 설정이 요구하는 0.12 이상을 만족한다.",
+       "확인함"
+      ],
+      [
+       "brew neovim",
+       "갱신 대기 없음.",
+       "주 세션 점검"
+      ],
+      [
+       "업그레이드",
+       "필요 없음.",
+       "주 세션 점검"
+      ],
+      [
+       "적용본 위치",
+       "~/.config/nvim 과 ~/.config/nvim-min 은 둘 다 소스 저장소를 가리키는 심볼릭 링크다(stat: Symbolic Link). 체크아웃은 하나이고 저장소가 곧 적용본이다.",
+       "확인함"
+      ],
+      [
+       "작업 트리",
+       "소스 저장소에 커밋하지 않은 변경 없음.",
+       "확인함"
+      ],
+      [
+       "시험",
+       "tests/ 헤드리스 시험 4개가 종료 코드 0. test-manage.sh 는 돌리지 않았다.",
+       "확인함"
+      ],
+      [
+       "manage.sh upgrade",
+       "로컬 변경이 없을 때만 fast-forward 한다. 이 맥은 링크 설치라 저장소의 pull 이 곧 적용이다.",
+       "주 세션 점검"
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "notes": {
+  "ovn0": {
+   "x": -560,
+   "y": 0,
+   "w": 480,
+   "fill": "blue",
+   "text": "읽는 법\n원천은 저장소 ~/home/environment-tools/nvim-min 의 코드와 문서이고, 기준 커밋은 6cc9db5 (2026-12-01)이다. 코드와 문서가 다르면 코드를 따랐다.\n색: 어두운 카드는 시작, 흰 카드는 처리, 노란 알약은 판정, 초록은 진행하는 결과, 붉은 것은 막히거나 버리는 결과다.\n점선 화살표는 돌려주는 값이고, 상태도의 둥근 카드는 대상의 상태다. 키는 leader = Space 기준이다."
+  }
+ }
+}
